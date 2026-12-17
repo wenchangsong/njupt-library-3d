@@ -337,11 +337,58 @@ section[id]{scroll-margin-top:58px}
 #lb-close:hover{background:#262826;border-color:#686a66}
 
 /* Footer */
+/* Footer & Peeking Catgirl Like Widget */
+#gallery{padding-bottom:clamp(116px,11vw,144px)}
 footer{
+  position:relative;
   max-width:var(--maxw);margin:0 auto;
   padding:26px clamp(18px,4vw,48px);
-  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 20px;
   color:var(--ink-muted);font-size:12.5px;
+}
+.foot-left,.foot-right{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.foot-dot{opacity:.45}
+.foot-stat b,.like-note b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.like-note{
+  display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;
+  color:var(--ink-muted);font-size:12.5px;cursor:pointer;transition:color .18s;
+}
+.like-note:hover{color:var(--ink)}
+.like-note.is-liked{color:#a85568}
+.like-note.is-liked b{color:#a85568}
+.cat-peeker{
+  position:absolute;right:clamp(18px,4vw,48px);bottom:calc(100% - 1px);
+  width:184px;aspect-ratio:509/275;padding:0;border:0;background:transparent;
+  cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+  transform-origin:50% 100%;
+  transition:transform .22s cubic-bezier(.22,1,.36,1);
+  z-index:3;
+}
+.cat-peeker:hover{transform:translateY(-2px)}
+.cat-peeker:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+.cat-peeker.pop{animation:catPop .42s cubic-bezier(.22,1.25,.36,1)}
+@keyframes catPop{
+  0%{transform:scale(1)}
+  30%{transform:scale(1.06,.94) translateY(2px)}
+  68%{transform:scale(.98,1.04) translateY(-4px)}
+  100%{transform:scale(1)}
+}
+.cat-img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  pointer-events:none;transition:opacity .16s ease;
+}
+.cat-liked{opacity:0}
+.cat-peeker.is-liked .cat-idle{opacity:0}
+.cat-peeker.is-liked .cat-liked{opacity:1}
+.cat-hearts{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.cat-heart{
+  position:absolute;font-size:13px;line-height:1;color:#d66b84;
+  opacity:0;animation:heartFloat .9s ease-out forwards;
+}
+@keyframes heartFloat{
+  0%{opacity:0;transform:translate(0,0) scale(.6)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,0px),-38px) scale(1.1)}
 }
 
 @media(max-width:1024px){
@@ -357,6 +404,9 @@ footer{
 @media(max-width:600px){
   .detail-strip,.gallery-grid{grid-template-columns:1fr}
   .pl-item{grid-template-columns:100px 1fr}
+  .cat-peeker{width:146px}
+  #gallery{padding-bottom:108px}
+  footer{flex-direction:column;align-items:flex-start;gap:8px;padding-top:22px}
 }
 </style>
 </head>
@@ -773,8 +823,25 @@ footer{
 </div>
 
 <footer>
-  <span>南京邮电大学仙林校区图书馆</span>
-  <span>三维展示 · 2026</span>
+  <div class="foot-left">
+    <span>南京邮电大学仙林校区图书馆</span>
+    <span class="foot-dot" aria-hidden="true">·</span>
+    <span class="foot-stat">已有 <b id="visit-count">—</b> 人来过</span>
+  </div>
+  <div class="foot-right">
+    <button type="button" class="like-note" id="like-trigger" aria-pressed="false">
+      <span id="like-label">点她留个赞</span>
+      <span class="foot-dot" aria-hidden="true">·</span>
+      <b id="like-count">—</b>
+    </button>
+    <span class="foot-dot" aria-hidden="true">·</span>
+    <span>三维展示 · 2026</span>
+  </div>
+  <button type="button" class="cat-peeker" id="cat-like" aria-label="点她点赞" aria-pressed="false" title="点一下留个赞">
+    <img class="cat-img cat-idle" src="./renders/cat_idle.webp" alt="点赞" width="509" height="275" decoding="async">
+    <img class="cat-img cat-liked" src="./renders/cat_liked.webp" alt="已点赞" width="509" height="275" decoding="async">
+    <span class="cat-hearts" id="cat-hearts" aria-hidden="true"></span>
+  </button>
 </footer>
 
 <script>
@@ -1227,6 +1294,138 @@ footer{
     if (e.key === 'ArrowLeft') $('#lb-prev').click();
     if (e.key === 'ArrowRight') $('#lb-next').click();
   });
+
+  // === 6. Footer Peeking Catgirl Like & Visitor Counter ===
+  const catBtn = $('#cat-like');
+  const likeTrigger = $('#like-trigger');
+  const likeLabel = $('#like-label');
+  const likeCountEl = $('#like-count');
+  const visitCountEl = $('#visit-count');
+  const heartsBox = $('#cat-hearts');
+
+  const COUNTER_BASE = 'https://countapi.mileshilliard.com/api/v1';
+  const LIKE_KEY = 'axonai-njupt-library-likes';
+  const VISIT_KEY = 'axonai-njupt-library-visits';
+  const LIKED_STORAGE = 'njupt_lib_liked_v1';
+  const VISIT_STORAGE = 'njupt_lib_visited_v1';
+  const isRemote = (location.protocol === 'http:' || location.protocol === 'https:') &&
+    location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+
+  let liked = false;
+  let likeNum = null;
+  let likeSending = false;
+  try { liked = localStorage.getItem(LIKED_STORAGE) === '1'; } catch {}
+
+  function renderLikeState() {
+    catBtn.classList.toggle('is-liked', liked);
+    catBtn.setAttribute('aria-pressed', String(liked));
+    catBtn.title = liked ? '谢谢点赞' : '点一下留个赞';
+    likeTrigger.classList.toggle('is-liked', liked);
+    likeTrigger.setAttribute('aria-pressed', String(liked));
+    likeLabel.textContent = liked ? '谢谢点赞' : '点她留个赞';
+    if (likeNum !== null) likeCountEl.textContent = String(likeNum);
+  }
+  renderLikeState();
+
+  function spawnHearts() {
+    const specs = [
+      { left: '62%', top: '12%', dx: '-10px', delay: '0ms' },
+      { left: '72%', top: '18%', dx: '12px',  delay: '70ms' },
+      { left: '54%', top: '16%', dx: '-4px',  delay: '140ms' }
+    ];
+    specs.forEach(sp => {
+      const el = document.createElement('span');
+      el.className = 'cat-heart';
+      el.textContent = '♥';
+      el.style.left = sp.left;
+      el.style.top = sp.top;
+      el.style.setProperty('--dx', sp.dx);
+      el.style.animationDelay = sp.delay;
+      heartsBox.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    });
+  }
+
+  function triggerBounce() {
+    catBtn.classList.remove('pop');
+    void catBtn.offsetWidth;
+    catBtn.classList.add('pop');
+    spawnHearts();
+  }
+
+  async function counterFetch(path) {
+    const res = await fetch(`${COUNTER_BASE}/${path}`, { cache: 'no-store' });
+    if (res.status === 404) return 0;
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const v = Number(data && data.value);
+    return Number.isFinite(v) ? v : null;
+  }
+
+  async function initCounters() {
+    if (!isRemote) {
+      likeNum = liked ? 1 : 0;
+      likeCountEl.textContent = String(likeNum);
+      visitCountEl.textContent = '1';
+      return;
+    }
+    // Load global likes
+    counterFetch(`get/${LIKE_KEY}`).then(v => {
+      if (v !== null) {
+        likeNum = liked ? Math.max(1, v) : v;
+        renderLikeState();
+      }
+    }).catch(() => {});
+
+    // Load or increment global visitors (once per browser)
+    let visited = false;
+    try { visited = localStorage.getItem(VISIT_STORAGE) === '1'; } catch {}
+    try {
+      const v = await counterFetch(`${visited ? 'get' : 'hit'}/${VISIT_KEY}`);
+      if (v !== null) {
+        visitCountEl.textContent = String(v);
+        if (!visited) { try { localStorage.setItem(VISIT_STORAGE, '1'); } catch {} }
+        return;
+      }
+    } catch {}
+    // Fallback visitor counter via Vercount
+    try {
+      const r = await fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.origin + '/' })
+      });
+      if (r.ok) {
+        const j = await r.json();
+        const uv = Number(j?.data?.site_uv || j?.data?.site_pv);
+        if (Number.isFinite(uv) && uv > 0) visitCountEl.textContent = String(uv);
+      }
+    } catch {}
+  }
+
+  async function handleLike() {
+    triggerBounce();
+    if (liked || likeSending) return;
+    liked = true;
+    likeNum = (likeNum === null ? 1 : likeNum + 1);
+    renderLikeState();
+    try { localStorage.setItem(LIKED_STORAGE, '1'); } catch {}
+    if (!isRemote) return;
+    likeSending = true;
+    try {
+      const v = await counterFetch(`hit/${LIKE_KEY}`);
+      if (v !== null) {
+        likeNum = v;
+        renderLikeState();
+      }
+    } catch {} finally {
+      likeSending = false;
+    }
+  }
+
+  catBtn.addEventListener('click', handleLike);
+  likeTrigger.addEventListener('click', handleLike);
+  initCounters();
 })();
 </script>
 </body>
