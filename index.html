@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f4f0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231e2422'/%3E%3Crect x='14' y='18' width='36' height='28' fill='none' stroke='%23f5f4f0' stroke-width='3'/%3E%3Crect x='24' y='26' width='16' height='12' fill='none' stroke='%23f5f4f0' stroke-width='2.5'/%3E%3C/svg%3E">
+<title>南京邮电大学仙林校区图书馆 · 三维模型与光影展示</title>
+<link rel="preload" as="image" href="./renders/lighting/hero_bluehour.webp" fetchpriority="high">
+<style>
+:root{
+  --paper:#f5f4f0;
+  --surface:#ffffff;
+  --surface-subtle:#eeece6;
+  --ink:#181917;
+  --ink-muted:#666762;
+  --ink-faint:#8e8f88;
+  --line:#dfddd6;
+  --line-strong:#c6c3ba;
+  --accent:#1e2422;
+  --accent-ink:#ffffff;
+  --cinema:#111211;
+  --cinema-bar:#181918;
+  --cinema-line:#292b29;
+  --cinema-ink:#efeee9;
+  --cinema-muted:#9f9e98;
+  --maxw:1240px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei UI","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  font-size:14px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+img,video{display:block;max-width:100%}
+section[id]{scroll-margin-top:58px}
+
+/* Sticky Top Bar */
+.topbar{
+  position:sticky;top:0;z-index:50;height:58px;
+  background:rgba(245,244,240,.92);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.topbar-inner{
+  max-width:var(--maxw);height:100%;margin:0 auto;
+  padding:0 clamp(18px,4vw,48px);
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;
+}
+.brand{
+  justify-self:start;font-size:14px;font-weight:500;letter-spacing:.04em;color:var(--ink);
+  white-space:nowrap;
+}
+.navlinks{display:flex;align-items:center;gap:24px}
+.navlinks a{
+  position:relative;padding:6px 0;font-size:13px;color:var(--ink-muted);
+  transition:color .16s ease;white-space:nowrap;
+}
+.navlinks a:hover,.navlinks a.active{color:var(--ink)}
+.navlinks a.active::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:1.5px;background:var(--ink);
+}
+.nav-ext{
+  justify-self:end;height:32px;padding:0 12px;
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:12.5px;color:var(--ink);
+  background:var(--surface);border:1px solid var(--line-strong);border-radius:2px;
+  transition:background .16s,border-color .16s,color .16s;white-space:nowrap;
+}
+.nav-ext:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Editorial Hero */
+.hero{
+  position:relative;height:clamp(520px,76vh,760px);
+  display:flex;align-items:flex-end;overflow:hidden;
+  background:var(--cinema);border-bottom:1px solid var(--line);
+}
+.hero-media{position:absolute;inset:0;z-index:0}
+.hero-media video{width:100%;height:100%;object-fit:cover}
+.hero-scrim{
+  position:absolute;inset:0;z-index:1;
+  background:
+    linear-gradient(180deg, rgba(17,18,17,.10) 0%, rgba(17,18,17,.22) 50%, rgba(17,18,17,.78) 100%),
+    linear-gradient(90deg, rgba(17,18,17,.52) 0%, rgba(17,18,17,.16) 56%, transparent 100%);
+}
+.hero-inner{
+  position:relative;z-index:2;width:100%;max-width:var(--maxw);margin:0 auto;
+  padding:0 clamp(18px,4vw,48px) clamp(38px,6vh,64px);
+}
+.hero h1{
+  margin:0;color:#ffffff;font-size:clamp(28px,3.8vw,48px);font-weight:500;
+  letter-spacing:.04em;line-height:1.22;
+}
+.hero-sub{
+  margin:12px 0 26px;color:rgba(255,255,255,.84);
+  font-size:clamp(14px,1.4vw,16px);font-weight:400;letter-spacing:.04em;
+}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn-hero-primary{
+  height:40px;padding:0 20px;display:inline-flex;align-items:center;
+  background:#ffffff;color:#181917;font-size:13px;font-weight:500;letter-spacing:.03em;
+  border:1px solid #ffffff;border-radius:2px;transition:background .16s,border-color .16s;
+}
+.btn-hero-primary:hover{background:#eeece6;border-color:#eeece6}
+.btn-hero-secondary{
+  height:40px;padding:0 20px;display:inline-flex;align-items:center;
+  background:rgba(17,18,17,.36);color:#ffffff;font-size:13px;letter-spacing:.03em;
+  border:1px solid rgba(255,255,255,.5);border-radius:2px;
+  transition:background .16s,border-color .16s;
+}
+.btn-hero-secondary:hover{background:rgba(17,18,17,.62);border-color:#ffffff}
+
+/* Layout & Sections */
+.section{padding:clamp(56px,7vw,84px) clamp(18px,4vw,48px);border-bottom:1px solid var(--line)}
+.wrap{max-width:var(--maxw);margin:0 auto}
+.sec-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;margin-bottom:24px;
+}
+.sec-head h2{
+  margin:0;font-size:clamp(21px,2.1vw,27px);font-weight:500;
+  letter-spacing:.02em;color:var(--ink);line-height:1.3;
+}
+.sec-link{
+  font-size:13px;color:var(--ink-muted);display:inline-flex;align-items:center;gap:4px;
+  padding-bottom:2px;border-bottom:1px solid transparent;transition:color .15s,border-color .15s;
+}
+.sec-link:hover{color:var(--ink);border-color:var(--ink)}
+
+/* Controls & Segmented Bars */
+.seg{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px;
+  padding:3px;background:var(--surface-subtle);border:1px solid var(--line);border-radius:3px;
+}
+.seg button{
+  height:28px;padding:0 12px;border:0;background:transparent;
+  color:var(--ink-muted);font-size:12.5px;border-radius:2px;
+  transition:background .15s,color .15s;white-space:nowrap;
+}
+.seg button:hover{color:var(--ink)}
+.seg button.active{background:var(--accent);color:var(--accent-ink)}
+
+.ctrl-btn{
+  height:32px;padding:0 12px;border:1px solid var(--line);background:var(--surface);
+  color:var(--ink-muted);font-size:12.5px;border-radius:2px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:border-color .15s,color .15s,background .15s;white-space:nowrap;
+}
+.ctrl-btn:hover{border-color:var(--line-strong);color:var(--ink);background:var(--paper)}
+.ctrl-btn.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ctrl-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+/* Section 1: 3D Model */
+.panel{background:var(--surface);border:1px solid var(--line)}
+.model-toolbar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:10px 20px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface);
+}
+.ctrl-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctrl-label{font-size:12px;color:var(--ink-muted);white-space:nowrap}
+.viewer-box{
+  position:relative;width:100%;height:clamp(500px,72vh,740px);background:#e9e7e0;
+}
+.viewer-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.viewer-cover{
+  position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;overflow:hidden;background:#e9e7e0;
+}
+.viewer-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.viewer-cover::after{content:"";position:absolute;inset:0;background:rgba(17,18,17,.22)}
+.viewer-launch{
+  position:relative;z-index:1;height:40px;padding:0 22px;
+  background:rgba(24,25,23,.86);color:#ffffff;font-size:13px;letter-spacing:.04em;
+  border:1px solid rgba(255,255,255,.28);border-radius:2px;
+  transition:background .16s;
+}
+.viewer-cover:hover .viewer-launch{background:#181917}
+
+/* Section 2 & 3: Interactive Split Comparator */
+.compare-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface);
+}
+.layer-pickers{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.layer-select{
+  display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-muted);
+}
+.layer-select select{
+  height:32px;padding:0 10px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--line-strong);border-radius:2px;outline:none;cursor:pointer;
+}
+.layer-select select:focus{border-color:var(--accent)}
+.layer-sep{color:var(--ink-faint);font-size:12px}
+
+.compare-stage{
+  position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;
+  background:var(--cinema);user-select:none;touch-action:none;cursor:ew-resize;
+}
+.compare-stage[data-mode="onion"]{cursor:default}
+.compare-zoom-wrap{
+  position:absolute;inset:0;transform-origin:50% 50%;transition:transform .22s ease;
+}
+.compare-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.compare-top{clip-path:inset(0 50% 0 0)}
+.compare-divider{
+  position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;
+  background:#ffffff;box-shadow:0 0 8px rgba(0,0,0,.35);
+  pointer-events:none;z-index:4;
+}
+.compare-handle{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:38px;height:38px;border-radius:50%;
+  background:#ffffff;color:#181917;font-size:13px;
+  display:grid;place-items:center;
+  box-shadow:0 2px 12px rgba(0,0,0,.32);
+}
+.compare-tag{
+  position:absolute;bottom:14px;padding:4px 10px;z-index:5;pointer-events:none;
+  background:rgba(17,18,17,.74);color:#ffffff;font-size:12px;letter-spacing:.03em;
+  border-radius:2px;
+}
+.compare-tag.left{left:14px}
+.compare-tag.right{right:14px}
+
+.compare-foot{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:12px;padding:11px 16px;border-top:1px solid var(--line);background:var(--surface);
+}
+.onion-wrap{display:none;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-muted)}
+.onion-wrap.show{display:inline-flex}
+.onion-wrap input[type=range]{width:160px;accent-color:var(--accent);cursor:pointer}
+.onion-wrap b{font-weight:500;color:var(--ink);min-width:34px}
+
+/* Section 3: Detail Strip */
+.detail-strip{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px;
+}
+.plate-card{
+  background:var(--surface);border:1px solid var(--line);cursor:pointer;
+  transition:border-color .18s ease;
+}
+.plate-card:hover{border-color:var(--line-strong)}
+.plate-thumb{overflow:hidden;aspect-ratio:16/9;background:#e8e6df}
+.plate-thumb img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .45s cubic-bezier(.22,1,.36,1);
+}
+.plate-card:hover .plate-thumb img{transform:scale(1.025)}
+.plate-cap{
+  padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.plate-cap b{font-size:13px;font-weight:500;color:var(--ink)}
+.plate-cap span{font-size:12px;color:var(--ink-muted)}
+
+/* Section 4: Video Theater */
+.theater{
+  display:grid;grid-template-columns:1.65fr 1fr;gap:20px;align-items:start;
+}
+.video-stage{background:var(--cinema);border:1px solid var(--cinema-line);overflow:hidden}
+.video-stage.dual-mode .video-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#262826;
+}
+.video-pane{position:relative;background:#0a0b0a}
+.video-pane video{width:100%;aspect-ratio:16/9;background:#0a0b0a;object-fit:contain}
+.video-pane-label{
+  position:absolute;top:12px;left:12px;padding:4px 10px;font-size:12px;
+  background:rgba(17,18,17,.74);color:var(--cinema-ink);border-radius:2px;pointer-events:none;
+}
+.video-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:12px;padding:14px 18px;background:var(--cinema-bar);
+  border-top:1px solid var(--cinema-line);color:var(--cinema-ink);
+}
+.video-meta h3{margin:0;font-size:15px;font-weight:500;color:var(--cinema-ink)}
+.video-meta p{margin:3px 0 0;font-size:12.5px;color:var(--cinema-muted)}
+.cinema-btn{
+  height:30px;padding:0 11px;border:1px solid #353735;background:transparent;
+  color:#c8c7c1;font-size:12px;border-radius:2px;
+  transition:background .15s,border-color .15s,color .15s;white-space:nowrap;
+}
+.cinema-btn:hover{border-color:#686a66;color:#ffffff}
+.cinema-btn.active{background:#efeee9;border-color:#efeee9;color:#111211}
+
+.playlist{display:grid;gap:10px}
+.pl-item{
+  display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;
+  padding:10px;background:var(--surface);border:1px solid var(--line);
+  text-align:left;transition:border-color .16s,box-shadow .16s;
+}
+.pl-item:hover{border-color:var(--line-strong)}
+.pl-item.active{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.pl-thumb{position:relative;overflow:hidden;aspect-ratio:16/9;background:var(--cinema)}
+.pl-thumb img{width:100%;height:100%;object-fit:cover}
+.pl-dur{
+  position:absolute;right:5px;bottom:5px;padding:1px 6px;
+  font-size:11px;line-height:1.4;background:rgba(17,18,17,.8);color:#ffffff;border-radius:2px;
+}
+.pl-info b{display:block;font-size:13.5px;font-weight:500;color:var(--ink);margin-bottom:4px}
+.pl-info span{display:block;font-size:12px;color:var(--ink-muted);line-height:1.5}
+
+/* Section 5: Gallery */
+.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+
+/* Lightbox */
+#lightbox{
+  position:fixed;inset:0;z-index:100;background:rgba(17,18,17,.94);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;
+}
+#lightbox.open{display:flex}
+#lb-img{max-width:92vw;max-height:80vh;object-fit:contain;background:#0a0b0a}
+.lb-bar{
+  margin-top:16px;display:flex;align-items:center;gap:18px;
+  color:var(--cinema-ink);font-size:13px;
+}
+.lb-nav{
+  width:36px;height:36px;border:1px solid #3c3e3c;background:transparent;
+  color:var(--cinema-ink);font-size:15px;border-radius:2px;display:grid;place-items:center;
+  transition:background .15s,border-color .15s;
+}
+.lb-nav:hover{background:#262826;border-color:#686a66}
+#lb-close{
+  position:fixed;top:18px;right:22px;width:40px;height:40px;
+  border:1px solid #3c3e3c;background:transparent;color:var(--cinema-ink);
+  font-size:20px;border-radius:2px;display:grid;place-items:center;
+  transition:background .15s,border-color .15s;
+}
+#lb-close:hover{background:#262826;border-color:#686a66}
+
+/* Footer */
+footer{
+  max-width:var(--maxw);margin:0 auto;
+  padding:26px clamp(18px,4vw,48px);
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+  color:var(--ink-muted);font-size:12.5px;
+}
+
+@media(max-width:1024px){
+  .theater{grid-template-columns:1fr}
+  .detail-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .topbar-inner{display:flex;justify-content:space-between}
+  .navlinks{display:none}
+  .video-stage.dual-mode .video-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .detail-strip,.gallery-grid{grid-template-columns:1fr}
+  .pl-item{grid-template-columns:100px 1fr}
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="主导航">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">仙林校区图书馆</a>
+    <div class="navlinks">
+      <a href="#model">三维模型</a>
+      <a href="#compare">实景对照</a>
+      <a href="#lighting">光影</a>
+      <a href="#videos">视频</a>
+      <a href="#gallery">图集</a>
+    </div>
+    <a class="nav-ext" href="./模型浏览.html" target="_blank" rel="noopener">全屏浏览 ↗</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-media">
+    <video autoplay muted loop playsinline preload="auto" poster="./renders/lighting/hero_bluehour.webp">
+      <source src="./videos/hero_bg.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="hero-scrim"></div>
+  <div class="hero-inner">
+    <h1>南京邮电大学仙林校区图书馆</h1>
+    <p class="hero-sub">建筑外观三维模型与全天候光影展示</p>
+    <div class="hero-actions">
+      <a class="btn-hero-primary" href="#model">查看三维模型</a>
+      <a class="btn-hero-secondary" href="#videos">观看影片</a>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="model">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>三维模型</h2>
+      <a class="sec-link" href="./模型浏览.html" target="_blank" rel="noopener">独立窗口打开 ↗</a>
+    </div>
+
+    <div class="panel">
+      <div class="model-toolbar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">光影</span>
+          <div class="seg">
+            <button type="button" data-3d-mood="overcast">阴天</button>
+            <button type="button" class="active" data-3d-mood="sunny">暖晴</button>
+            <button type="button" data-3d-mood="golden">暮色</button>
+            <button type="button" data-3d-mood="bluehour">夜景</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">显示</span>
+          <div class="seg">
+            <button type="button" class="active" data-3d-mode="pbr">材质</button>
+            <button type="button" data-3d-mode="clay">白模</button>
+            <button type="button" data-3d-mode="wire">线框</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">视角</span>
+          <div class="seg">
+            <button type="button" data-3d-view="aerial">全景</button>
+            <button type="button" data-3d-view="entrance">主入口</button>
+            <button type="button" data-3d-view="roof">天井</button>
+            <button type="button" data-3d-view="side">侧门</button>
+            <button type="button" data-3d-view="rear">后庭</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="viewer-box">
+        <div class="viewer-cover" id="viewer-cover">
+          <img src="./renders/lighting/hero_sunny.webp" alt="仙林校区图书馆三维模型预览" decoding="async">
+          <button type="button" class="viewer-launch" id="launch-3d">加载三维模型</button>
+        </div>
+        <iframe id="viewer-frame" title="南京邮电大学仙林校区图书馆三维模型" allow="fullscreen"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="compare">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>实景对照</h2>
+      <div class="seg">
+        <button type="button" class="active" data-cmp-cam="match">全景视角</button>
+        <button type="button" data-cmp-cam="front">主入口立面</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="compare-bar">
+        <div class="layer-pickers">
+          <label class="layer-select">左
+            <select id="cmp-left">
+              <option value="raw" selected>实景照片</option>
+              <option value="clay">建筑白模</option>
+              <option value="render">三维渲染</option>
+              <option value="composite">实景融合</option>
+              <option value="edges">轮廓对照</option>
+              <option value="golden">黄金暮色</option>
+              <option value="bluehour">蓝调夜景</option>
+            </select>
+          </label>
+          <span class="layer-sep">/</span>
+          <label class="layer-select">右
+            <select id="cmp-right">
+              <option value="raw">实景照片</option>
+              <option value="clay">建筑白模</option>
+              <option value="render" selected>三维渲染</option>
+              <option value="composite">实景融合</option>
+              <option value="edges">轮廓对照</option>
+              <option value="golden">黄金暮色</option>
+              <option value="bluehour">蓝调夜景</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="seg">
+            <button type="button" class="active" data-cmp-mode="wipe">卷帘</button>
+            <button type="button" data-cmp-mode="onion">叠化</button>
+          </div>
+          <button type="button" class="ctrl-btn" id="cmp-auto">自动</button>
+          <button type="button" class="ctrl-btn" id="cmp-zoom">放大 1×</button>
+        </div>
+      </div>
+
+      <div class="compare-stage" id="cmp-stage" data-mode="wipe">
+        <div class="compare-zoom-wrap" id="cmp-zoom-wrap">
+          <img class="compare-layer" id="cmp-img-right" src="./renders/compare/match_render.webp" alt="右侧对照图层" decoding="async">
+          <img class="compare-layer compare-top" id="cmp-img-left" src="./renders/compare/match_raw.webp" alt="左侧对照图层" decoding="async">
+        </div>
+        <div class="compare-divider" id="cmp-divider"><div class="compare-handle">↔</div></div>
+        <div class="compare-tag left" id="cmp-lab-left">实景照片</div>
+        <div class="compare-tag right" id="cmp-lab-right">三维渲染</div>
+      </div>
+
+      <div class="compare-foot">
+        <div class="ctrl-row">
+          <button type="button" class="ctrl-btn active" data-recipe="raw,render">实景 / 渲染</button>
+          <button type="button" class="ctrl-btn" data-recipe="raw,clay">实景 / 白模</button>
+          <button type="button" class="ctrl-btn" data-recipe="raw,composite">实景 / 融合</button>
+          <button type="button" class="ctrl-btn" data-recipe="raw,edges">轮廓对照</button>
+          <button type="button" class="ctrl-btn" data-recipe="composite,bluehour">融合 / 夜景</button>
+        </div>
+        <div class="onion-wrap" id="onion-wrap">
+          <span>透明度</span>
+          <input type="range" id="onion-slider" min="0" max="100" value="50" aria-label="叠化透明度">
+          <b id="onion-val">50%</b>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="lighting">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>光影变化</h2>
+      <div class="seg">
+        <button type="button" class="active" data-lcam="hero">西南全景</button>
+        <button type="button" data-lcam="close">主入口</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="compare-bar">
+        <div class="layer-pickers">
+          <label class="layer-select">左
+            <select id="lit-left">
+              <option value="overcast" selected>冬季阴天</option>
+              <option value="sunny">冬日暖晴</option>
+              <option value="golden">黄金暮色</option>
+              <option value="bluehour">蓝调夜景</option>
+              <option value="clay">建筑白模</option>
+            </select>
+          </label>
+          <span class="layer-sep">/</span>
+          <label class="layer-select">右
+            <select id="lit-right">
+              <option value="overcast">冬季阴天</option>
+              <option value="sunny">冬日暖晴</option>
+              <option value="golden">黄金暮色</option>
+              <option value="bluehour" selected>蓝调夜景</option>
+              <option value="clay">建筑白模</option>
+            </select>
+          </label>
+        </div>
+        <div class="ctrl-row">
+          <button type="button" class="ctrl-btn active" data-lpair="overcast,bluehour">日夜对照</button>
+          <button type="button" class="ctrl-btn" data-lpair="sunny,golden">晴日 / 暮色</button>
+          <button type="button" class="ctrl-btn" data-lpair="clay,bluehour">白模 / 夜景</button>
+        </div>
+      </div>
+
+      <div class="compare-stage" id="lit-stage">
+        <img class="compare-layer" id="lit-img-right" src="./renders/lighting/hero_bluehour.webp" alt="右侧时段光影" decoding="async">
+        <img class="compare-layer compare-top" id="lit-img-left" src="./renders/lighting/hero_overcast.webp" alt="左侧时段光影" decoding="async">
+        <div class="compare-divider" id="lit-divider"><div class="compare-handle">↔</div></div>
+        <div class="compare-tag left" id="lit-lab-left">冬季阴天</div>
+        <div class="compare-tag right" id="lit-lab-right">蓝调夜景</div>
+      </div>
+    </div>
+
+    <div class="detail-strip">
+      <div class="plate-card" data-open-lb="./renders/lighting/tower_bluehour.webp" data-lb-title="中央天井 · 夜景">
+        <div class="plate-thumb"><img src="./renders/lighting/tower_bluehour.webp" alt="中央天井夜景" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>中央天井</b><span>夜景</span></div>
+      </div>
+      <div class="plate-card" data-open-lb="./renders/lighting/terrace_bluehour.webp" data-lb-title="后庭广场 · 夜景">
+        <div class="plate-thumb"><img src="./renders/lighting/terrace_bluehour.webp" alt="后庭广场夜景" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>后庭广场</b><span>夜景</span></div>
+      </div>
+      <div class="plate-card" data-open-lb="./renders/lighting/detail_bluehour.webp" data-lb-title="西翼侧门 · 夜景">
+        <div class="plate-thumb"><img src="./renders/lighting/detail_bluehour.webp" alt="西翼侧门夜景" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>西翼侧门</b><span>夜景</span></div>
+      </div>
+      <div class="plate-card" data-open-lb="./renders/lighting/close_golden.webp" data-lb-title="主入口 · 暮色">
+        <div class="plate-thumb"><img src="./renders/lighting/close_golden.webp" alt="主入口暮色" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>主入口</b><span>暮色</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="videos">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>演示视频</h2>
+      <div class="seg">
+        <button type="button" class="active" id="vid-single">单屏</button>
+        <button type="button" id="vid-dual">双屏对比</button>
+      </div>
+    </div>
+
+    <div class="theater">
+      <div class="video-stage" id="video-stage">
+        <div class="video-grid">
+          <div class="video-pane">
+            <video id="vid-a" controls playsinline loop preload="metadata" poster="./renders/compare/front_bluehour.webp">
+              <source src="./videos/NJUPT_Library_Compare.mp4" type="video/mp4">
+            </video>
+            <div class="video-pane-label" id="vid-a-label">01 实景与渲染对照</div>
+          </div>
+          <div class="video-pane" id="vid-b-pane" style="display:none">
+            <video id="vid-b" controls playsinline loop preload="metadata" poster="./renders/lighting/hero_golden.webp">
+              <source src="./videos/NJUPT_Library_DayNight.mp4" type="video/mp4">
+            </video>
+            <div class="video-pane-label" id="vid-b-label">02 昼夜光影变化</div>
+          </div>
+        </div>
+        <div class="video-bar">
+          <div class="video-meta">
+            <h3 id="vid-title">01 实景与渲染对照</h3>
+            <p id="vid-desc">实景、白模、三维渲染与夜景的动态卷帘对照</p>
+          </div>
+          <div class="ctrl-row">
+            <button type="button" class="cinema-btn" id="vid-sync-play">播放 / 暂停</button>
+            <button type="button" class="cinema-btn" data-speed="0.5">0.5×</button>
+            <button type="button" class="cinema-btn active" data-speed="1">1×</button>
+            <button type="button" class="cinema-btn" data-speed="1.5">1.5×</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="playlist" id="playlist">
+        <button type="button" class="pl-item active"
+          data-vid="./videos/NJUPT_Library_Compare.mp4"
+          data-poster="./renders/compare/front_bluehour.webp"
+          data-label="01 实景与渲染对照"
+          data-title="01 实景与渲染对照"
+          data-desc="实景、白模、三维渲染与夜景的动态卷帘对照">
+          <div class="pl-thumb">
+            <img src="./renders/compare/front_render.webp" alt="实景与渲染对照" loading="lazy" decoding="async">
+            <span class="pl-dur">00:22</span>
+          </div>
+          <div class="pl-info">
+            <b>01 实景与渲染对照</b>
+            <span>实景、白模、三维渲染与夜景的动态卷帘对照</span>
+          </div>
+        </button>
+
+        <button type="button" class="pl-item"
+          data-vid="./videos/NJUPT_Library_DayNight.mp4"
+          data-poster="./renders/lighting/hero_golden.webp"
+          data-label="02 昼夜光影变化"
+          data-title="02 昼夜光影变化"
+          data-desc="从晨光、晴日、暮色到蓝调夜景的连续光影变化">
+          <div class="pl-thumb">
+            <img src="./renders/lighting/hero_golden.webp" alt="昼夜光影变化" loading="lazy" decoding="async">
+            <span class="pl-dur">00:11</span>
+          </div>
+          <div class="pl-info">
+            <b>02 昼夜光影变化</b>
+            <span>从晨光、晴日、暮色到蓝调夜景的连续光影变化</span>
+          </div>
+        </button>
+
+        <button type="button" class="pl-item"
+          data-vid="./videos/NJUPT_Library_NightTour.mp4"
+          data-poster="./renders/lighting/close_bluehour.webp"
+          data-label="03 蓝调夜景漫游"
+          data-title="03 蓝调夜景漫游"
+          data-desc="夜景灯光下的广场、彩绘阶梯与立面漫游">
+          <div class="pl-thumb">
+            <img src="./renders/lighting/close_bluehour.webp" alt="蓝调夜景漫游" loading="lazy" decoding="async">
+            <span class="pl-dur">00:09</span>
+          </div>
+          <div class="pl-info">
+            <b>03 蓝调夜景漫游</b>
+            <span>夜景灯光下的广场、彩绘阶梯与立面漫游</span>
+          </div>
+        </button>
+
+        <button type="button" class="pl-item"
+          data-vid="./NJUPT_Library_Orbit.mp4"
+          data-poster="./预览.webp"
+          data-label="04 建筑全景环绕"
+          data-title="04 建筑全景环绕"
+          data-desc="360° 完整呈现图书馆建筑本体与周边场地">
+          <div class="pl-thumb">
+            <img src="./预览.webp" alt="建筑全景环绕" loading="lazy" decoding="async">
+            <span class="pl-dur">00:14</span>
+          </div>
+          <div class="pl-info">
+            <b>04 建筑全景环绕</b>
+            <span>360° 完整呈现图书馆建筑本体与周边场地</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="gallery">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>渲染图集</h2>
+      <div class="seg" id="gal-filters">
+        <button type="button" class="active" data-cat="all">全部</button>
+        <button type="button" data-cat="light">光影</button>
+        <button type="button" data-cat="detail">细节</button>
+        <button type="button" data-cat="clay">白模</button>
+      </div>
+    </div>
+
+    <div class="gallery-grid" id="gallery-grid">
+      <div class="plate-card gal-card" data-cat="light" data-src="./renders/lighting/hero_bluehour.webp" data-title="西南全景 · 蓝调夜景">
+        <div class="plate-thumb"><img src="./renders/lighting/hero_bluehour.webp" alt="西南全景蓝调夜景" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>西南全景</b><span>蓝调夜景</span></div>
+      </div>
+      <div class="plate-card gal-card" data-cat="light" data-src="./renders/lighting/close_bluehour.webp" data-title="主入口 · 蓝调夜景">
+        <div class="plate-thumb"><img src="./renders/lighting/close_bluehour.webp" alt="主入口蓝调夜景" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>主入口</b><span>蓝调夜景</span></div>
+      </div>
+      <div class="plate-card gal-card" data-cat="light" data-src="./renders/lighting/hero_golden.webp" data-title="西南全景 · 黄金暮色">
+        <div class="plate-thumb"><img src="./renders/lighting/hero_golden.webp" alt="西南全景黄金暮色" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>西南全景</b><span>黄金暮色</span></div>
+      </div>
+      <div class="plate-card gal-card" data-cat="light" data-src="./renders/lighting/hero_sunny.webp" data-title="西南全景 · 冬日暖晴">
+        <div class="plate-thumb"><img src="./renders/lighting/hero_sunny.webp" alt="西南全景冬日暖晴" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>西南全景</b><span>冬日暖晴</span></div>
+      </div>
+      <div class="plate-card gal-card" data-cat="light" data-src="./renders/lighting/tower_golden.webp" data-title="中央天井 · 黄金暮色">
+        <div class="plate-thumb"><img src="./renders/lighting/tower_golden.webp" alt="中央天井黄金暮色" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>中央天井</b><span>黄金暮色</span></div>
+      </div>
+      <div class="plate-card gal-card" data-cat="light" data-src="./renders/lighting/terrace_golden.webp" data-title="后庭广场 · 黄金暮色">
+        <div class="plate-thumb"><img src="./renders/lighting/terrace_golden.webp" alt="后庭广场黄金暮色" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>后庭广场</b><span>黄金暮色</span></div>
+      </div>
+      <div class="plate-card gal-card" data-cat="clay" data-src="./renders/lighting/hero_clay.webp" data-title="西南全景 · 建筑白模">
+        <div class="plate-thumb"><img src="./renders/lighting/hero_clay.webp" alt="西南全景建筑白模" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>西南全景</b><span>建筑白模</span></div>
+      </div>
+      <div class="plate-card gal-card" data-cat="clay" data-src="./renders/lighting/close_clay.webp" data-title="主入口 · 建筑白模">
+        <div class="plate-thumb"><img src="./renders/lighting/close_clay.webp" alt="主入口建筑白模" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>主入口</b><span>建筑白模</span></div>
+      </div>
+      <div class="plate-card gal-card" data-cat="detail" data-src="./renders/tower.webp" data-title="中央天井与冠檐">
+        <div class="plate-thumb"><img src="./renders/tower.webp" alt="中央天井与冠檐" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>中央天井与冠檐</b><span>细节</span></div>
+      </div>
+      <div class="plate-card gal-card" data-cat="detail" data-src="./renders/plant.webp" data-title="屋面设备与管线">
+        <div class="plate-thumb"><img src="./renders/plant.webp" alt="屋面设备与管线" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>屋面设备与管线</b><span>细节</span></div>
+      </div>
+      <div class="plate-card gal-card" data-cat="detail" data-src="./renders/detail.webp" data-title="西翼档案馆侧门">
+        <div class="plate-thumb"><img src="./renders/detail.webp" alt="西翼档案馆侧门" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>西翼档案馆侧门</b><span>细节</span></div>
+      </div>
+      <div class="plate-card gal-card" data-cat="detail" data-src="./renders/rear.webp" data-title="北立面与后庭">
+        <div class="plate-thumb"><img src="./renders/rear.webp" alt="北立面与后庭" loading="lazy" decoding="async"></div>
+        <div class="plate-cap"><b>北立面与后庭</b><span>细节</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="图片大图浏览">
+  <button type="button" id="lb-close" aria-label="关闭">×</button>
+  <img id="lb-img" src="" alt="" decoding="async">
+  <div class="lb-bar">
+    <button type="button" class="lb-nav" id="lb-prev" aria-label="上一张">←</button>
+    <span id="lb-caption"></span>
+    <button type="button" class="lb-nav" id="lb-next" aria-label="下一张">→</button>
+  </div>
+</div>
+
+<footer>
+  <span>南京邮电大学仙林校区图书馆</span>
+  <span>三维展示 · 2026</span>
+</footer>
+
+<script>
+(() => {
+  const $ = q => document.querySelector(q);
+  const $$ = q => Array.from(document.querySelectorAll(q));
+
+  // === Active navigation state ===
+  const navLinks = $$('.navlinks a');
+  const sections = ['model', 'compare', 'lighting', 'videos', 'gallery']
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
+  if ('IntersectionObserver' in window) {
+    const navObs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const id = '#' + entry.target.id;
+        navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === id));
+      });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    sections.forEach(sec => navObs.observe(sec));
+  }
+
+  // === On-demand image prefetch helper ===
+  const prefetchedUrls = new Set();
+  function prefetchUrlsQuietly(urls) {
+    const pending = urls.filter(u => !prefetchedUrls.has(u));
+    if (!pending.length) return;
+    pending.forEach(u => prefetchedUrls.add(u));
+    const run = () => {
+      for (const url of pending) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = url;
+      }
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 350 });
+    else setTimeout(run, 60);
+  }
+
+  // === 1. Embedded 3D Viewer ===
+  const frame = $('#viewer-frame');
+  const cover = $('#viewer-cover');
+  let viewerLoaded = false;
+  let pendingMood = 'sunny';
+  let pendingMode = 'pbr';
+  let pendingView = null;
+
+  function loadViewer() {
+    if (viewerLoaded) return;
+    viewerLoaded = true;
+    cover.style.display = 'none';
+    const q = new URLSearchParams({ embed: '1', mood: pendingMood });
+    if (pendingView) q.set('view', pendingView);
+    frame.src = `./模型浏览.html?${q.toString()}`;
+  }
+  cover.addEventListener('click', loadViewer);
+
+  if ('IntersectionObserver' in window) {
+    const modelObs = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        loadViewer();
+        modelObs.disconnect();
+      }
+    }, { rootMargin: '0px', threshold: 0.15 });
+    modelObs.observe($('#model'));
+  }
+
+  function sendTo3D(payload) {
+    if (!viewerLoaded) loadViewer();
+    try { frame.contentWindow?.postMessage(payload, '*'); } catch {}
+  }
+
+  $$('[data-3d-mood]').forEach(btn => btn.addEventListener('click', () => {
+    pendingMood = btn.dataset['3dMood'];
+    $$('[data-3d-mood]').forEach(b => b.classList.toggle('active', b === btn));
+    sendTo3D({ type: 'setMood', mood: pendingMood });
+  }));
+  $$('[data-3d-mode]').forEach(btn => btn.addEventListener('click', () => {
+    pendingMode = btn.dataset['3dMode'];
+    $$('[data-3d-mode]').forEach(b => b.classList.toggle('active', b === btn));
+    sendTo3D({ type: 'setMode', mode: pendingMode });
+  }));
+  $$('[data-3d-view]').forEach(btn => btn.addEventListener('click', () => {
+    pendingView = btn.dataset['3dView'];
+    $$('[data-3d-view]').forEach(b => b.classList.toggle('active', b === btn));
+    sendTo3D({ type: 'setView', view: pendingView });
+  }));
+
+  // === 2. Split Comparator Utility ===
+  function attachSplitSlider(stageEl, topImgEl, dividerEl, getZoom) {
+    let pct = 50;
+    let dragging = false;
+    function setPct(v) {
+      pct = Math.max(0, Math.min(100, v));
+      const zoom = getZoom ? getZoom() : 1;
+      const innerPct = 50 + (pct - 50) / zoom;
+      const clipRight = Math.max(0, Math.min(100, 100 - innerPct));
+      topImgEl.style.clipPath = `inset(0 ${clipRight.toFixed(2)}% 0 0)`;
+      dividerEl.style.left = pct.toFixed(2) + '%';
+    }
+    function fromEvent(e) {
+      const rect = stageEl.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      setPct(((clientX - rect.left) / rect.width) * 100);
+    }
+    stageEl.addEventListener('pointerdown', e => {
+      if (stageEl.dataset.mode === 'onion') return;
+      dragging = true;
+      stageEl.setPointerCapture(e.pointerId);
+      fromEvent(e);
+    });
+    stageEl.addEventListener('pointermove', e => { if (dragging) fromEvent(e); });
+    stageEl.addEventListener('pointerup', () => { dragging = false; });
+    stageEl.addEventListener('pointercancel', () => { dragging = false; });
+    setPct(50);
+    return { setPct, getPct: () => pct };
+  }
+
+  // === 2A. Photo & Render Compare ===
+  const cmpLabels = {
+    raw: '实景照片',
+    clay: '建筑白模',
+    render: '三维渲染',
+    composite: '实景融合',
+    edges: '轮廓对照',
+    golden: '黄金暮色',
+    bluehour: '蓝调夜景'
+  };
+  const cmpChannels = Object.keys(cmpLabels);
+  const cmpPrefetchedCams = new Set();
+  let cmpCam = 'match';
+  let cmpMode = 'wipe';
+  let cmpZoom = 1;
+  let cmpAutoId = null;
+
+  const cmpSection = $('#compare');
+  const cmpStage = $('#cmp-stage');
+  const cmpLeftImg = $('#cmp-img-left');
+  const cmpRightImg = $('#cmp-img-right');
+  const cmpDiv = $('#cmp-divider');
+  const cmpSelL = $('#cmp-left');
+  const cmpSelR = $('#cmp-right');
+  const cmpSlider = attachSplitSlider(cmpStage, cmpLeftImg, cmpDiv, () => cmpZoom);
+
+  function prefetchCompareCam(cam) {
+    if (cmpPrefetchedCams.has(cam)) return;
+    cmpPrefetchedCams.add(cam);
+    const curL = cmpSelL.value;
+    const curR = cmpSelR.value;
+    const urls = cmpChannels
+      .filter(ch => ch !== curL && ch !== curR)
+      .map(ch => `./renders/compare/${cam}_${ch}.webp`);
+    prefetchUrlsQuietly(urls);
+  }
+  const onCompareInteract = () => prefetchCompareCam(cmpCam);
+  ['pointerenter', 'click', 'change'].forEach(ev => {
+    cmpSection.addEventListener(ev, onCompareInteract, { passive: true });
+  });
+
+  function syncRecipeButtons() {
+    const key = `${cmpSelL.value},${cmpSelR.value}`;
+    $$('[data-recipe]').forEach(b => b.classList.toggle('active', b.dataset.recipe === key));
+  }
+  function refreshCompare() {
+    const l = cmpSelL.value;
+    const r = cmpSelR.value;
+    cmpLeftImg.src = `./renders/compare/${cmpCam}_${l}.webp`;
+    cmpRightImg.src = `./renders/compare/${cmpCam}_${r}.webp`;
+    $('#cmp-lab-left').textContent = cmpLabels[l];
+    $('#cmp-lab-right').textContent = cmpLabels[r];
+    syncRecipeButtons();
+  }
+  cmpSelL.addEventListener('change', refreshCompare);
+  cmpSelR.addEventListener('change', refreshCompare);
+
+  $$('[data-cmp-cam]').forEach(b => b.addEventListener('click', () => {
+    cmpCam = b.dataset.cmpCam;
+    $$('[data-cmp-cam]').forEach(x => x.classList.toggle('active', x === b));
+    refreshCompare();
+    prefetchCompareCam(cmpCam);
+  }));
+
+  function stopAutoScan() {
+    if (cmpAutoId) { cancelAnimationFrame(cmpAutoId); cmpAutoId = null; }
+    $('#cmp-auto').classList.remove('active');
+  }
+  $$('[data-cmp-mode]').forEach(b => b.addEventListener('click', () => {
+    stopAutoScan();
+    cmpMode = b.dataset.cmpMode;
+    cmpStage.dataset.mode = cmpMode;
+    $$('[data-cmp-mode]').forEach(x => x.classList.toggle('active', x === b));
+    if (cmpMode === 'onion') {
+      cmpDiv.style.display = 'none';
+      cmpLeftImg.style.clipPath = 'none';
+      cmpLeftImg.style.opacity = String(Number($('#onion-slider').value) / 100);
+      $('#onion-wrap').classList.add('show');
+    } else {
+      cmpDiv.style.display = '';
+      cmpLeftImg.style.opacity = '1';
+      cmpSlider.setPct(cmpSlider.getPct());
+      $('#onion-wrap').classList.remove('show');
+    }
+  }));
+  $('#onion-slider').addEventListener('input', e => {
+    const v = Number(e.target.value);
+    $('#onion-val').textContent = v + '%';
+    cmpLeftImg.style.opacity = String(v / 100);
+  });
+
+  $('#cmp-auto').addEventListener('click', () => {
+    if (cmpAutoId) { stopAutoScan(); return; }
+    if (cmpMode !== 'wipe') $('[data-cmp-mode="wipe"]').click();
+    $('#cmp-auto').classList.add('active');
+    const t0 = performance.now();
+    function tick(now) {
+      const p = 50 + 44 * Math.sin((now - t0) * 0.0014);
+      cmpSlider.setPct(p);
+      cmpAutoId = requestAnimationFrame(tick);
+    }
+    cmpAutoId = requestAnimationFrame(tick);
+  });
+  cmpStage.addEventListener('pointerdown', stopAutoScan);
+
+  $('#cmp-zoom').addEventListener('click', e => {
+    cmpZoom = cmpZoom === 1 ? 2 : cmpZoom === 2 ? 3 : 1;
+    $('#cmp-zoom-wrap').style.transform = `scale(${cmpZoom})`;
+    e.currentTarget.textContent = `放大 ${cmpZoom}×`;
+    e.currentTarget.classList.toggle('active', cmpZoom > 1);
+    if (cmpMode === 'wipe') cmpSlider.setPct(cmpSlider.getPct());
+  });
+
+  $$('[data-recipe]').forEach(b => b.addEventListener('click', () => {
+    const [l, r] = b.dataset.recipe.split(',');
+    cmpSelL.value = l;
+    cmpSelR.value = r;
+    refreshCompare();
+    if (cmpMode !== 'wipe') $('[data-cmp-mode="wipe"]').click();
+    cmpSlider.setPct(50);
+  }));
+
+  // === 3. Lighting Comparator ===
+  const litLabels = {
+    overcast: '冬季阴天',
+    sunny: '冬日暖晴',
+    golden: '黄金暮色',
+    bluehour: '蓝调夜景',
+    clay: '建筑白模'
+  };
+  const litChannels = Object.keys(litLabels);
+  const litPrefetchedCams = new Set();
+  let litCam = 'hero';
+  const litSection = $('#lighting');
+  const litSelL = $('#lit-left');
+  const litSelR = $('#lit-right');
+  const litSlider = attachSplitSlider($('#lit-stage'), $('#lit-img-left'), $('#lit-divider'));
+
+  function prefetchLightingCam(cam) {
+    if (litPrefetchedCams.has(cam)) return;
+    litPrefetchedCams.add(cam);
+    const curL = litSelL.value;
+    const curR = litSelR.value;
+    const urls = litChannels
+      .filter(ch => ch !== curL && ch !== curR)
+      .map(ch => `./renders/lighting/${cam}_${ch}.webp`);
+    prefetchUrlsQuietly(urls);
+  }
+  const onLightingInteract = () => prefetchLightingCam(litCam);
+  ['pointerenter', 'click', 'change'].forEach(ev => {
+    litSection.addEventListener(ev, onLightingInteract, { passive: true });
+  });
+
+  function syncLightingPairs() {
+    const key = `${litSelL.value},${litSelR.value}`;
+    $$('[data-lpair]').forEach(b => b.classList.toggle('active', b.dataset.lpair === key));
+  }
+  function refreshLighting() {
+    const l = litSelL.value;
+    const r = litSelR.value;
+    $('#lit-img-left').src = `./renders/lighting/${litCam}_${l}.webp`;
+    $('#lit-img-right').src = `./renders/lighting/${litCam}_${r}.webp`;
+    $('#lit-lab-left').textContent = litLabels[l];
+    $('#lit-lab-right').textContent = litLabels[r];
+    syncLightingPairs();
+  }
+  litSelL.addEventListener('change', refreshLighting);
+  litSelR.addEventListener('change', refreshLighting);
+
+  $$('[data-lcam]').forEach(b => b.addEventListener('click', () => {
+    litCam = b.dataset.lcam;
+    $$('[data-lcam]').forEach(x => x.classList.toggle('active', x === b));
+    refreshLighting();
+    prefetchLightingCam(litCam);
+  }));
+  $$('[data-lpair]').forEach(b => b.addEventListener('click', () => {
+    const [l, r] = b.dataset.lpair.split(',');
+    litSelL.value = l;
+    litSelR.value = r;
+    refreshLighting();
+    litSlider.setPct(50);
+  }));
+
+  // === 4. Video Theater ===
+  const vidA = $('#vid-a');
+  const vidB = $('#vid-b');
+  const vidBPane = $('#vid-b-pane');
+  const videoStage = $('#video-stage');
+  const plItems = $$('.pl-item');
+  let dualMode = false;
+  let dualSlotToggle = false;
+  let currentABtn = plItems[0];
+  let currentBBtn = plItems[1];
+
+  function setVideoSource(vEl, src, poster) {
+    vEl.pause();
+    vEl.poster = poster;
+    vEl.src = src;
+    vEl.load();
+    vEl.play().catch(() => {});
+  }
+
+  plItems.forEach(btn => btn.addEventListener('click', () => {
+    const { vid, poster, label, title, desc } = btn.dataset;
+    if (!dualMode) {
+      currentABtn = btn;
+      plItems.forEach(x => x.classList.toggle('active', x === btn));
+      setVideoSource(vidA, vid, poster);
+      $('#vid-a-label').textContent = label;
+      $('#vid-title').textContent = title;
+      $('#vid-desc').textContent = desc;
+    } else {
+      if (!dualSlotToggle) {
+        currentABtn = btn;
+        setVideoSource(vidA, vid, poster);
+        $('#vid-a-label').textContent = 'A · ' + label;
+      } else {
+        currentBBtn = btn;
+        setVideoSource(vidB, vid, poster);
+        $('#vid-b-label').textContent = 'B · ' + label;
+      }
+      dualSlotToggle = !dualSlotToggle;
+      plItems.forEach(x => x.classList.toggle('active', x === currentABtn || x === currentBBtn));
+      $('#vid-title').textContent = '双屏对比播放';
+      $('#vid-desc').textContent = '点击右侧列表依次切换左屏 A 与右屏 B 影片';
+    }
+  }));
+
+  $('#vid-single').addEventListener('click', () => {
+    dualMode = false;
+    videoStage.classList.remove('dual-mode');
+    vidBPane.style.display = 'none';
+    vidB.pause();
+    $('#vid-single').classList.add('active');
+    $('#vid-dual').classList.remove('active');
+    if (currentABtn) {
+      plItems.forEach(x => x.classList.toggle('active', x === currentABtn));
+      const { label, title, desc } = currentABtn.dataset;
+      $('#vid-a-label').textContent = label;
+      $('#vid-title').textContent = title;
+      $('#vid-desc').textContent = desc;
+    }
+  });
+  $('#vid-dual').addEventListener('click', () => {
+    dualMode = true;
+    dualSlotToggle = false;
+    videoStage.classList.add('dual-mode');
+    vidBPane.style.display = '';
+    $('#vid-single').classList.remove('active');
+    $('#vid-dual').classList.add('active');
+    $('#vid-a-label').textContent = 'A · ' + (currentABtn ? currentABtn.dataset.label : '01 实景与渲染对照');
+    $('#vid-b-label').textContent = 'B · ' + (currentBBtn ? currentBBtn.dataset.label : '02 昼夜光影变化');
+    plItems.forEach(x => x.classList.toggle('active', x === currentABtn || x === currentBBtn));
+    $('#vid-title').textContent = '双屏对比播放';
+    $('#vid-desc').textContent = '点击右侧列表依次切换左屏 A 与右屏 B 影片';
+    vidA.currentTime = 0;
+    vidB.currentTime = 0;
+    vidA.play().catch(() => {});
+    vidB.play().catch(() => {});
+  });
+  $('#vid-sync-play').addEventListener('click', () => {
+    if (vidA.paused) {
+      vidA.play().catch(() => {});
+      if (dualMode) vidB.play().catch(() => {});
+    } else {
+      vidA.pause();
+      vidB.pause();
+    }
+  });
+  $$('[data-speed]').forEach(b => b.addEventListener('click', () => {
+    const r = Number(b.dataset.speed);
+    vidA.playbackRate = r;
+    vidB.playbackRate = r;
+    $$('[data-speed]').forEach(x => x.classList.toggle('active', x === b));
+  }));
+
+  // === 5. Gallery Filter & Lightbox ===
+  const galCards = $$('.gal-card');
+  let lbList = [];
+  let lbIdx = 0;
+
+  $$('#gal-filters [data-cat]').forEach(b => b.addEventListener('click', () => {
+    const cat = b.dataset.cat;
+    $$('#gal-filters [data-cat]').forEach(x => x.classList.toggle('active', x === b));
+    galCards.forEach(c => { c.style.display = (cat === 'all' || c.dataset.cat === cat) ? '' : 'none'; });
+  }));
+
+  function openLightbox(items, idx) {
+    lbList = items;
+    lbIdx = idx;
+    renderLightbox();
+    $('#lightbox').classList.add('open');
+  }
+  function closeLightbox() {
+    $('#lightbox').classList.remove('open');
+  }
+  function renderLightbox() {
+    const cur = lbList[lbIdx];
+    if (!cur) return;
+    $('#lb-img').src = cur.src;
+    $('#lb-img').alt = cur.title;
+    $('#lb-caption').textContent = `${lbIdx + 1} / ${lbList.length} · ${cur.title}`;
+  }
+  galCards.forEach(c => c.addEventListener('click', () => {
+    const vis = galCards
+      .filter(x => x.style.display !== 'none')
+      .map(x => ({ src: x.dataset.src, title: x.dataset.title }));
+    const pos = vis.findIndex(x => x.src === c.dataset.src);
+    openLightbox(vis, Math.max(0, pos));
+  }));
+  $$('[data-open-lb]').forEach(el => el.addEventListener('click', () => {
+    const all = $$('[data-open-lb]').map(x => ({ src: x.dataset.openLb, title: x.dataset.lbTitle }));
+    const pos = all.findIndex(x => x.src === el.dataset.openLb);
+    openLightbox(all, Math.max(0, pos));
+  }));
+  $('#lb-close').addEventListener('click', closeLightbox);
+  $('#lightbox').addEventListener('click', e => { if (e.target === $('#lightbox')) closeLightbox(); });
+  $('#lb-prev').addEventListener('click', () => {
+    if (!lbList.length) return;
+    lbIdx = (lbIdx - 1 + lbList.length) % lbList.length;
+    renderLightbox();
+  });
+  $('#lb-next').addEventListener('click', () => {
+    if (!lbList.length) return;
+    lbIdx = (lbIdx + 1) % lbList.length;
+    renderLightbox();
+  });
+  window.addEventListener('keydown', e => {
+    if (!$('#lightbox').classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') $('#lb-prev').click();
+    if (e.key === 'ArrowRight') $('#lb-next').click();
+  });
+})();
+</script>
+</body>
+</html>
